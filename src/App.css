@@ -1,0 +1,18 @@
+.root-container {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.main-container {
+  width: 40rem;
+  height: 50rem;
+  background-color: #0B2434;
+  border-radius: 10px;
+  padding: 5rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
