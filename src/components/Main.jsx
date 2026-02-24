@@ -8,10 +8,11 @@ import diceIcon from '../assets/images/die.png'
 
 export default function Main() {
 
-    const [dice, setDice] = React.useState(generateAllNewDice());
+    const [dice, setDice] = React.useState(() => generateAllNewDice());
     const [numberOfAttempts, setNumberOfAttempts] = React.useState(0);
     const [currentSelectedNumber, setCurrentSelectedNumber] = React.useState(0);
     const [lockedDice, setLockedDice] = React.useState(0);
+    const resetButtonRef = React.useRef(null);
 
     React.useEffect(() => {
         setLockedDice(dice.filter(d => d.isLocked).length);
@@ -26,28 +27,23 @@ export default function Main() {
                 isLocked: false,
                 number: 6
             };
-
             newDice.push(die);
         }
         return newDice;
     }
 
     function rollDice() {
-        if (lockedDice < dice.length) {
-            setDice(prevDice => prevDice.map(die => {
-                if (die.isSelected && !die.isLocked) {
-                    return { ...die, isLocked: true };
-                } else if (!die.isLocked) {
-                    const number = Math.floor(Math.random() * 6) + 1;
-                    return { ...die, number };
-                }
-                return die;
-            }));
+        setDice(prevDice => prevDice.map(die => {
+            if (die.isSelected && !die.isLocked) {
+                return { ...die, isLocked: true };
+            } else if (!die.isLocked) {
+                const number = Math.floor(Math.random() * 6) + 1;
+                return { ...die, number };
+            }
+            return die;
+        }));
 
-            setNumberOfAttempts(prev => prev + 1);
-        } else {
-            resetDice();
-        }
+        setNumberOfAttempts(prev => prev + 1);
     }
 
     function toggleDice(id, number) {
@@ -72,6 +68,7 @@ export default function Main() {
             const selectedDiceCount = newDice.filter(die => die.isSelected).length;
             if (selectedDiceCount === dice.length) {
                 setLockedDice(dice.length);
+                resetButtonRef.current.focus();
             }
 
             return newDice;
@@ -108,7 +105,7 @@ export default function Main() {
                     {diceElements}
                 </div>
                 <div className="action-button-container">
-                    <button className="btn action-button" onClick={rollDice}>{lockedDice < dice.length ? "Roll" : "Reset"}</button>
+                    <button className="btn action-button" onClick={lockedDice < dice.length ? rollDice : resetDice} ref={resetButtonRef}>{lockedDice < dice.length ? "Roll" : "Reset"}</button>
                     {(numberOfAttempts > 0 && lockedDice !== dice.length) && <button className="btn reset-button"><img src={resetIcon} onClick={resetDice}></img></button>}
                 </div>
             </div>
